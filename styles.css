@@ -1,0 +1,8 @@
+body {
+    background-color: black;
+}
+
+#tabela-filmov tbody tr.danger > td {
+    background-color: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
