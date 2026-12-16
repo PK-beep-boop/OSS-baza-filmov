@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$najden) {
-        $_SESSION['napaka_prijava'] = "Napačno up. ime ali geslo"
+        $_SESSION['napaka_prijava'] = "Napačno up. ime ali geslo";
     }
 }
 header("Location: index.php");
