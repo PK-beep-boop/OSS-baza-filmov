@@ -113,7 +113,7 @@ session_start();
         <div class="container">
             <div class="row">
                 <div class="col-md-12">
-                    <p class="mb-0">Avtor: </p>
+                    <p class="mb-0">Avtor: Patrik Knuplež</p>
                 </div>
             </div>
         </div>
