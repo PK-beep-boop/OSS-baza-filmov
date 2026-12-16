@@ -1,5 +1,33 @@
 <?php
 session_start();
+
+if (!isset($_SESSION['uporabnik'])) {
+    header("Location: index.php");
+    exit();
+}
+
+$db = 'db/administratorji.txt';
+
+if (isset($_GET['izbrisi_id'])) {
+    $id_za_izbris = $_GET['izbrisi_id'];
+
+    if ($id_za_izbris !== $_SESSION['uporabnik_id']) {
+        $vrstice = file($db, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $nove_vrstice = [];
+
+        foreach ($vrstice as $vrstica) {
+            list($id, $ime, $geslo) = explode('|', $vrstica);
+            if ($id !== $id_za_izbris) {
+                $nove_vrstice[] = $vrstica;
+            }
+        }
+        file_put_contents($db, implode(PHP_EOL, $nove_vrstice) . PHP_EOL);
+    }
+    header("Location: administratorji.php");
+    exit();
+}
+
+$admins = file($db, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 ?>
 <!DOCTYPE html>
 <html lang="sl">
@@ -53,7 +81,21 @@ session_start();
                 </tr>
             </thead>
             <tbody>
-                
+                <?php foreach ($admins as $vrstica): ?>
+                    <?php list($id, $ime, $geslo) = explode('|', $vrstica); ?>
+                    <tr>
+                        <td><?= htmlspecialchars($id) ?></td>
+                        <td><?= htmlspecialchars($ime) ?></td>
+                        <td><?= htmlspecialchars($geslo) ?></td>
+                        <td>
+                            <?php if ($id === $_SESSION['uporabnik_id']): ?>
+                                <a href="uredi_administratorja.php?id=<?= urlencode($id) ?>" class="btn btn-warning btn-sm">Uredi</a>
+                            <?php else: ?>
+                                <a href="administratorji.php?izbrisi_id=<?= urlencode($id) ?>" class="btn btn-warning btn-sm">Izbriši</a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
             </tbody>
         </table>
     </div>
