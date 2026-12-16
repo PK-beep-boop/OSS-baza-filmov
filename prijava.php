@@ -1,5 +1,7 @@
 <?php
 
+session_start();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $vpisano_ime = trim($_POST['uporabnisko_ime'] ?? '');
     $vpisano_geslo = trim($_POST['geslo'] ?? '');

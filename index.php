@@ -16,7 +16,7 @@ session_start();
             <div class="row">
                 <div class="col-md-12">
                     <h1 class="h3 mb-0">
-                        <a href="index.html" class="text-white text-decoration-none">Baza filmov</a>
+                        <a href="index.php" class="text-white text-decoration-none">Baza filmov</a>
                     </h1>
                 </div>
             </div>
@@ -113,7 +113,7 @@ session_start();
         <div class="container">
             <div class="row">
                 <div class="col-md-12">
-                    <p class="mb-0">Avtor: Patrik Knuplež</p>
+                    <p class="mb-0">Avtor: </p>
                 </div>
             </div>
         </div>
