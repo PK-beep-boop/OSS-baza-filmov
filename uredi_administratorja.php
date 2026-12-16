@@ -1,3 +1,59 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['uporabnik'])) {
+    header("Location: index.php");
+    exit();
+}
+$db = 'db/administratorji.txt';
+
+if ((!isset($_GET['id'])) || ($_GET['id'] !== $_SESSION['uporabnik_id'])) {
+    header("Location: administratorji.php");
+    exit();
+}
+
+$id_za_urejanje = $_GET['id'];
+$vrstice = file($db, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+$trenutni_admin = null;
+
+foreach ($vrstice as $vrstica) {
+    list($id, $ime, $geslo) = explode("|", $vrstica);
+    if ($id === $id_za_urejanje) {
+        $trenutni_admin = ['id' => $id, 'ime' => $ime, 'geslo' => $geslo];
+        break;
+    }
+}
+
+if (!$trenutni_admin) {
+    header("Location: administratorji.php");
+    exit();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $novo_ime = trim($_POST['uporabnisko_ime'] ?? '');
+    $novo_geslo = trim($_POST['geslo'] ?? '');
+
+    if ($novo_ime !== '' && $novo_geslo !== '') {
+        $nove_vrstice = [];
+
+        foreach ($vrstice as $vrstica) {
+            list($id, $ime, $geslo) = explode('|', $vrstica);
+            if ($id === $id_za_urejanje) {
+                $nove_vrstice[] = $id . '|' . $novo_ime . '|' . $novo_geslo;
+            }
+            else {
+                $nove_vrstice[] = $vrstica;
+            }
+        }
+        file_put_contents($db, implode(PHP_EOL, $nove_vrstice) . PHP_EOL);
+
+        $_SESSION['uporabnik'] = $novo_ime;
+        header("Location: uredi_administratorja.php?id=" . urlencode($id_za_urejanje));
+        exit();
+    }
+}
+
+?>
 <!DOCTYPE html>
 <html lang="sl">
 <head>
@@ -42,6 +98,17 @@
                 <a href="administratorji.php" class="btn btn-outline-secondary mb-3">Nazaj na seznam</a>
                 <div class="card p-4 shadow-sm">
                     <h4 class="mb-3">Uredi svoje podatke</h4>
+                    <form action="uredi_administratorja.php?id=<?= urldecode($trenutni_admin['id']) ?>" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Uporabniško ime</label>
+                            <input type="text" name="uporabnisko_ime" class="form-control" value="<?= htmlspecialchars($trenutni_admin['ime']) ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Geslo</label>
+                            <input type="text" name="geslo" class="form-control" value="<?= htmlspecialchars($trenutni_admin['geslo']) ?>" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Shrani</button>
+                    </form>
                 </div>
             </div>
         </div>
